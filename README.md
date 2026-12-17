@@ -8,6 +8,18 @@ Footage comes from a live camera, from a Google Drive folder, or from videos upl
 This repository contains only the program. It has no footage, no search index, no database and no sign-in data: every
 installation starts empty and builds its own.
 
+## Download
+
+**Windows:** [⬇ Download the installer (AIVisionSearch-Setup.exe, 16 MB)](https://github.com/Bobby2k6/ai-vision-search/releases/latest/download/AIVisionSearch-Setup.exe)
+· [All releases](https://github.com/Bobby2k6/ai-vision-search/releases)
+
+**Ubuntu or developers:** clone the repository and follow [Install on Ubuntu](#install-on-ubuntu) or
+[Install on Windows by hand](#install-on-windows-by-hand).
+
+```
+git clone https://github.com/Bobby2k6/ai-vision-search.git
+```
+
 ## What you need
 
 | | Minimum | Recommended |
@@ -21,7 +33,11 @@ installation starts empty and builds its own.
 
 ## Install on Windows with the installer (easiest)
 
-Run `AIVisionSearch-Setup-1.0.0.exe` (about 16 MB). It needs no administrator rights and no Python.
+[Download `AIVisionSearch-Setup.exe`](https://github.com/Bobby2k6/ai-vision-search/releases/latest/download/AIVisionSearch-Setup.exe)
+from the latest release and run it. It needs no administrator rights and no Python.
+
+The file is not code-signed, so Windows SmartScreen may show "Windows protected your PC": click
+**More info**, then **Run anyway**.
 
 1. Choose the options: the NVIDIA graphics card option appears only on a computer that has one.
 2. Optionally choose the department's Google Drive `credentials.json` and paste the Drive folder ID.
@@ -34,7 +50,10 @@ its `app` folder (Start menu: **Data folder**); uninstalling removes the librari
 that data. **Repair AI Vision Search** in the Start menu installs the libraries again.
 
 To build the installer yourself: install Inno Setup 6 (`winget install JRSoftware.InnoSetup`), then run
-`installer\build.ps1`. The result is in `installer\Output`.
+`installer\build.ps1`. The result is in `installer\Output`. To publish a new version, raise `AppVersion` in
+`installer\AIVisionSearch.iss`, build, copy the result to `AIVisionSearch-Setup.exe`, and attach both files
+to a new GitHub release (`gh release create vX.Y.Z ...`). The download link above always points to the
+newest release.
 
 ## Install on Windows by hand
 

@@ -38,4 +38,10 @@ $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
 if (-not $iscc) { throw "Inno Setup 6 not found. Install it with: winget install JRSoftware.InnoSetup" }
 & $iscc (Join-Path $here "AIVisionSearch.iss")
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+
+# 5. Copy with a fixed name, so the README link .../releases/latest/download/AIVisionSearch-Setup.exe
+#    always reaches the newest release.
+$out = Join-Path $here "Output"
+Get-ChildItem $out -Filter "AIVisionSearch-Setup-*.exe" | Sort-Object LastWriteTime | Select-Object -Last 1 |
+    Copy-Item -Destination (Join-Path $out "AIVisionSearch-Setup.exe") -Force
 Get-ChildItem (Join-Path $here "Output") | Select-Object Name, @{n="MB"; e={[math]::Round($_.Length / 1MB, 1)}}
