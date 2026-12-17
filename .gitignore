@@ -46,3 +46,7 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# --- Installer build files (rebuilt by installer/build.ps1) ------------------
+/installer/build/
+/installer/Output/

@@ -19,7 +19,24 @@ installation starts empty and builds its own.
 | Python | 3.10, 64-bit | 3.10 |
 | Internet | for installing, the first start and Google Drive | |
 
-## Install on Windows
+## Install on Windows with the installer (easiest)
+
+Run `AIVisionSearch-Setup-1.0.0.exe` (about 16 MB). It needs no administrator rights and no Python.
+
+1. Choose the options: the NVIDIA graphics card option appears only on a computer that has one.
+2. Optionally choose the department's Google Drive `credentials.json` and paste the Drive folder ID.
+3. The installer downloads the libraries (about 1.4 GB, 4–9 minutes) in a console window. Keep it open.
+4. Start **AI Vision Search** from the Start menu or the desktop. The first start downloads the AI models
+   (about 690 MB, about 7 minutes); then the search page opens at http://localhost:8000.
+
+The program goes to `%LOCALAPPDATA%\Programs\AI Vision Search`. Indexes, databases and footage are kept in
+its `app` folder (Start menu: **Data folder**); uninstalling removes the libraries and models but keeps
+that data. **Repair AI Vision Search** in the Start menu installs the libraries again.
+
+To build the installer yourself: install Inno Setup 6 (`winget install JRSoftware.InnoSetup`), then run
+`installer\build.ps1`. The result is in `installer\Output`.
+
+## Install on Windows by hand
 
 Open PowerShell and run:
 

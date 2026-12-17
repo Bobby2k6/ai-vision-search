@@ -1,0 +1,27 @@
+AI Vision Search: before you install
+
+What this installs
+  - The AI Vision Search program and its own copy of Python 3.10 (it does not change any other Python).
+  - About 1.4 GB of libraries, downloaded during installation (about 4 minutes). Internet is needed.
+  - About 690 MB of AI models, downloaded the first time the program starts (about 7 minutes).
+  - ffmpeg, through winget, if it is not installed yet.
+
+Requirements
+  - Windows 10 or 11, 64-bit, 8 GB RAM (16 GB recommended), 10 GB free disk space.
+  - An NVIDIA graphics card is optional; it makes indexing about 3 times faster.
+
+Google Drive
+  - Each department uses its own Google Cloud OAuth client (credentials.json, type "Desktop app").
+    You can choose it during installation or add it later to the Data folder.
+  - The first start opens a browser to sign in to the department's Google account.
+
+Using it
+  - Start "AI Vision Search" from the Start menu or the desktop. A window shows the server log and the
+    search page opens in the browser at http://localhost:8000. Close the window to stop the server.
+  - Other computers on the same network open http://<this computer's IP address>:8000.
+    The page has no login: only run it on a trusted police network.
+
+Licences
+  - Ultralytics YOLOv8 is AGPL-3.0, so this program is AGPL-3.0.
+  - The InsightFace face models are for non-commercial research only. Get a commercial licence from
+    InsightFace, or replace the face models, before official use.
