@@ -1,6 +1,6 @@
 # AI Vision Search Platform: Project Report
 
-Dec 17, 2026
+Dec 17, 2026 (revised the same day: Windows installer, GitHub repository, security fix, several cameras)
 
 The AI Vision Search Platform finds a person or a vehicle in CCTV footage from a face photo, a vehicle photo or a number plate, and shows each sighting with a snapshot, a 5-second clip and the time. Searching takes seconds; preparing the footage is the slow part, about 100 seconds per 5-minute camera recording on the test laptop.
 
@@ -11,13 +11,15 @@ The AI Vision Search Platform finds a person or a vehicle in CCTV footage from a
 - **Searching** compares the photo or plate with the stored results in under a second. Each result then needs about 11 seconds to cut its clip from Drive.
 - **Users:** any number of officers can search from their own laptops through a browser. Only the server computer holds the index and database, so separate servers cannot share their work.
 - **Administration:** the Google account, the Drive folder and the storage folders are set in three files on the server (`credentials.json`, `token.json`, `.env`). Only `cache/downloads` is a true cache that can be emptied.
-- **Publishing:** without data the program is about 8 MB and fits on GitHub. A clean copy and a zip file without any footage, faces, history or sign-in data were prepared, and installed from scratch to test this guide.
+- **Publishing:** without data the program is about 8 MB. It is kept in a private GitHub repository, [Bobby2k6/ai-vision-search](https://github.com/Bobby2k6/ai-vision-search), without any footage, faces, history or sign-in data, under the AGPL-3.0 licence.
+- **Installing:** a 16 MB Windows installer, `AIVisionSearch-Setup.exe`, is attached to each GitHub release. It needs no Python and no administrator rights; a test installation took 8 min 38 s including the library download.
+- **Security:** a hole that let anyone on the network download the Drive sign-in and the database through the page was found and fixed on 17 Dec 2026 (version 1.0.1). A login, a record of who searched, and encryption are still missing.
 
 ### Must fix before use
 
 1. **Times of camera recordings are wrong.** A 5-minute recording holds only 1 min 45 s of video, so the printed time of a match can be up to 3 min 15 s early. The clock burned into the picture is right.
 2. **Date-filtered searches miss most of the archive.** The Drive folder setting points to a test folder, so a search with dates reaches 8 of 403 indexed Drive videos.
-3. **The page has no login.** Anybody on the network can search and delete.
+3. **The page has no login.** Anybody on the network can search and delete. Installations older than version 1.0.1 must also be updated, because they let anybody on the network download the sign-in files and the database (see Security, privacy and licences).
 4. **Model licences.** The face models are licensed for non-commercial research only, and YOLOv8 requires publishing the source code under AGPL-3.0 or buying a licence.
 
 All measurements were taken on 17 Dec 2026 on a laptop with an AMD Ryzen 7 5800H, 14 GB of memory and an RTX 3050 Ti, using the project’s real archive of 530 indexed videos.
@@ -61,6 +63,20 @@ The server does not watch Drive continuously. It looks for new files when it sta
 ### My Videos
 
 The page accepts mp4, avi, mov, mkv, m4v, webm, wmv, mpg, ts and 3gp files. There is no size limit in the program, but 1 GB of disk space must remain free. Files can also be copied straight into the folder `manual_uploads`; the server notices them within seconds.
+
+### Several cameras
+
+One server records from **one** camera: the camera named by `CAMERA_SENSOR_ID` in `.env`. Its recordings are named `REC_<date>_<time>.mp4`, without the name of the camera. A department with many cameras has three ways to bring them in:
+
+|  | 1. Existing CCTV system through Drive | 2. One small computer per camera | 3. Network cameras streamed to the server |
+| --- | --- | --- | --- |
+| How | The CCTV recorder (NVR) exports its files into the Drive date folders | A Jetson Nano or similar with a camera records and uploads only; one server indexes and searches everything | The server opens several RTSP camera streams at once |
+| Program changes | None: works today | Camera name in file names and results, and a record-only mode | Several streams with a name each, recorded, indexed and watched live |
+| Camera named in results | Yes, CCTV file names carry the camera address and channel | After the change | After the change |
+| Live alerts | No, footage is searchable once it is in Drive and indexed | No | Yes |
+| Limits | Delay until the files are copied to Drive | Each unit needs care; a Jetson Nano is too weak to index, since it stays on Ubuntu 18.04 and Python 3.6 | About 4 to 6 busy cameras per server with a laptop graphics card |
+
+The recommended set-up is 1 and 3 together: old footage through the CCTV recorder and Drive, and live alerts on a few important cameras over RTSP. A single CSI camera on a Jetson board, such as an Arducam module, suits a demonstration or a place without a network camera. Before any of these, the timing error of the recordings has to be fixed (Must fix before use, item 1).
 
 ## System architecture
 
@@ -414,18 +430,73 @@ The web page has no login, so it must only be reachable from a trusted network. 
 - **Personal data.** The index, the snapshots, the clips and the search photos show or describe real people. The snapshots, clips and search photos are also copied to the `History` folder of the connected Drive.
 - **Results are leads, not proof.** A person has to compare every match with the footage before acting on it.
 
+### File leak found and fixed
+
+A security check on 17 Dec 2026 found that the addresses for result pictures and clips (`/media/query/`, `/media/frame/`, `/media/clip/`) would return any file of the program folder whose name was put in the address. On the running test server, `token.json` (the Drive sign-in, with full access to the Drive), `.env`, `credentials.json` and the database `detections.db` could all be downloaded by anybody on the same network, using only a browser.
+
+Version 1.0.1 serves only plain picture and video file names (`.jpg`, `.png`, `.mp4` and similar), and only from the folders for search photos, snapshots and clips. Everything else gets “not found”. Results still open on every computer on the network, because the page always asks for them by plain file name: all 1,307 snapshots and 1,396 clips in the archive are stored that way. Eight automatic tests check both sides, and a search made from the Wi-Fi address of the server loaded its snapshot, its clip and its search photo while every sign-in file was refused.
+
+**What to do on older installations:** install 1.0.1 or later, or restart the server after updating the program. If an older version ever ran on a network shared with others, withdraw the Drive access in the Google account (see End access) and sign in again, because the sign-in file may have been copied.
+
+### Status and what to improve
+
+| Area | Status on 17 Dec 2026 | Improvement |
+| --- | --- | --- |
+| Reading files through the page | Fixed in 1.0.1 | None needed |
+| Login | None: anyone on the network can search, watch and delete | Officer accounts with roles (administrator, officer) on every page and action |
+| Record of searches | What and when, not who | Log of user, time, photo or plate and results, kept for the legal period |
+| Requests from other websites | Accepted: a web page an officer opens could send “delete” or “clear history” to the server | A token on every request that changes something (CSRF protection) |
+| Encryption | None: plain HTTP on the network | HTTPS with a certificate of the department |
+| Drive permission | Whole Drive, including deleting | Only the footage folder: `drive.file` or a service account with access to that folder |
+| Sign-in files | Plain files on the server | Encrypt `token.json` with the Windows data protection (DPAPI) |
+| Web server | Flask’s built-in development server | A production server such as waitress behind HTTPS |
+| Uploads | No size limit | A size limit per file |
+| Keeping personal data | Kept until deleted by hand | Delete history, faces and plates automatically after a fixed number of days |
+| Installer | Not signed; library versions pinned, not hashed | Code-signing certificate; `pip install --require-hashes` |
+
+The first four rows matter most before police use. The order of work proposed is: login, record of searches and CSRF protection first, then HTTPS and the narrower Drive permission, then the rest.
+
 ### Licences
+
+The program is published under the GNU Affero General Public License v3.0 (`LICENSE` in the repository), because it includes YOLOv8, which uses that licence. Anybody who runs a changed version as a network service must offer the changed source code to its users. `THIRD_PARTY_NOTICES.md` lists the licence of every model and library.
 
 Two recognition models restrict how the system may be used. Settle both before a department puts it into service.
 
 | Part | Licence | What it means |
 | --- | --- | --- |
 | Face models `buffalo_l` | [Non-commercial research only](https://github.com/deepinsight/insightface/blob/e68b8b076fb11e9f75c87244d234385f0f318181/model_zoo/README.md) | Ask InsightFace for a licence for official use |
-| YOLOv8 by Ultralytics | [AGPL-3.0, or a paid licence](https://www.ultralytics.com/license) | Passing the program on requires publishing its source code under AGPL-3.0 |
+| YOLOv8 by Ultralytics | [AGPL-3.0, or a paid licence](https://www.ultralytics.com/license) | Passing the program on requires publishing its source code under AGPL-3.0; the repository does this |
+| DINOv2, plate reader models | Apache-2.0, MIT | No restriction beyond keeping the notices |
+
+The face models are not included in the repository or the installer; they are downloaded on the first start. Putting the code on GitHub does not change their licence.
 
 ## Installation guide
 
-A new installation takes about 15 minutes on a 20 Mbit/s line and needs no data from the original computer. These steps were carried out on 17 Dec 2026 on a clean copy: packages installed in 3 min 50 s, and the first start took 7 min 13 s, most of it downloading 690 MB of models.
+A new installation needs no data from the original computer. There are two ways: the Windows installer, which does every step itself, and installing by hand, which also works on Ubuntu.
+
+### Windows installer (easiest)
+
+1. Download `AIVisionSearch-Setup.exe` (16 MB) from the [latest release](https://github.com/Bobby2k6/ai-vision-search/releases/latest). The repository is private, so the person downloading must be added to it on GitHub first.
+2. Run it. Windows may show “Windows protected your PC”, because the file is not signed: choose **More info**, then **Run anyway**. No administrator rights are needed.
+3. Choose the options. The graphics card option appears only on a computer with an NVIDIA card; it adds a 2.6 GB download and makes indexing about three times faster.
+4. Optionally choose the department’s `credentials.json` and paste the ID of the Drive footage folder. Both can be added later.
+5. A window installs the libraries (about 1.4 GB). Keep it open until it closes by itself.
+6. Start **AI Vision Search** from the Start menu or the desktop. A window shows the server messages, and the page opens in the browser when the server is ready. The first start downloads 690 MB of models, about 7 minutes. Close the window to stop the server.
+
+On the test laptop, the installation took 8 min 38 s from start to finish, and a video uploaded through My Videos was indexed afterwards.
+
+| Start menu entry | What it does |
+| --- | --- |
+| AI Vision Search | Starts the server and opens the page; opens only the page if the server already runs |
+| Repair AI Vision Search | Installs the libraries again, for example after a network failure during installation |
+| Data folder | Opens the folder with the index, database, footage and `.env` |
+| Uninstall AI Vision Search | Removes the program, libraries and models, and keeps the data folder |
+
+The program is installed in `%LOCALAPPDATA%\Programs\AI Vision Search`. Installing a newer version over it keeps all data and settings. To build the installer from the source code, install Inno Setup 6 (`winget install JRSoftware.InnoSetup`) and run `installer\build.ps1`.
+
+### Installing by hand
+
+A new installation by hand takes about 15 minutes on a 20 Mbit/s line. These steps were carried out on 17 Dec 2026 on a clean copy: packages installed in 3 min 50 s, and the first start took 7 min 13 s, most of it downloading 690 MB of models.
 
 ### 1. Install the tools (Windows)
 
@@ -442,10 +513,10 @@ Close PowerShell and open it again, so that the new programs are found.
 
 ### 2. Get the program
 
-Unpack the zip file, or download it from GitHub:
+Download it from GitHub, or unpack a zip file of the repository:
 
 ```powershell
-git clone https://github.com/ACCOUNT/REPOSITORY.git ai-vision-search
+git clone https://github.com/Bobby2k6/ai-vision-search.git ai-vision-search
 cd ai-vision-search
 ```
 
@@ -475,7 +546,7 @@ Wait until the window shows `Jetson AI Vision Search Platform Ready`, then open 
 
 1. Choose **My Videos**, upload a short video and wait until it shows *Ready*.
 2. Tick it and search with a photo of somebody in the video.
-3. Optionally run the tests: `.\.venv\Scripts\python.exe -m unittest test_my_videos test_plate_search` should end with `OK` (37 tests).
+3. Optionally run the tests: `.\.venv\Scripts\python.exe -m unittest test_media_security test_my_videos test_plate_search` should end with `OK` (45 tests).
 
 ### 6. Connect Google Drive
 
@@ -514,25 +585,30 @@ The program fits on GitHub easily: without data it is about 8 MB, of which 6.5 M
 
 GitHub refuses files over 100 MiB and warns above 50 MiB ([GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)). The index alone is 214 MB in one file, so the working folder could not be uploaded as it is.
 
-A clean copy was prepared for this purpose in the folder `ai-vision-search-clean`, with a zip file beside it. It has no footage, index, database, search history or sign-in data. Its `.gitignore` also keeps these files out when somebody works in the copy later.
+### The repository
 
-### Upload it
+The program is in the **private** GitHub repository [Bobby2k6/ai-vision-search](https://github.com/Bobby2k6/ai-vision-search): 96 files, no footage, index, database, search history or sign-in data. Every file was checked for these before the first upload. Its `.gitignore` keeps them out when somebody works in the repository later.
 
-1. Create an empty **private** repository on GitHub, without a README.
-2. Open PowerShell in the clean folder and run:
+| Where | What |
+| --- | --- |
+| Code (branch `main`) | Program, pages, tests, documents including this report, installer scripts in `installer/` |
+| Releases | The Windows installer, once with its version in the name and once as `AIVisionSearch-Setup.exe`, so the download link always gives the newest version |
+| `LICENSE`, `THIRD_PARTY_NOTICES.md` | AGPL-3.0 and the licences of the models and libraries |
 
-```powershell
-git init -b main
-git add .
-git status
-git commit -m "First version"
-git remote add origin https://github.com/ACCOUNT/REPOSITORY.git
-git push -u origin main
-```
+| Release | Contents |
+| --- | --- |
+| 1.0.0 | First installer. **Do not use:** contains the file leak |
+| 1.0.1 | File leak fixed; current version |
 
-3. Read the list that `git status` prints before the commit. It must not contain `.env`, `token.json`, `credentials.json`, `.db` files or videos.
+To give an officer or a developer access, add their GitHub account under **Settings → Collaborators**. To make the repository public, change its visibility under **Settings**; settle the face model licence first.
 
-Choose a licence before making the repository public; the licences of the models restrict that choice (see Security, privacy and licences). If a sign-in file is ever uploaded by mistake, deleting it is not enough, because it stays in the history. Remove the access in the Google account and create new credentials.
+### Publishing a change
+
+1. Change and test the program in the local copy of the repository.
+2. Commit and upload it: `git add -A`, `git commit -m "What changed"`, `git push`.
+3. For a new installer, raise `AppVersion` in `installer\AIVisionSearch.iss`, run `installer\build.ps1`, and attach both files from `installer\Output` to a new release: `gh release create v1.0.2 installer\Output\AIVisionSearch-Setup-1.0.2.exe installer\Output\AIVisionSearch-Setup.exe`.
+
+Before each commit, read the list that `git status` prints. It must not contain `.env`, `token.json`, `credentials.json`, `.db` files or videos. If a sign-in file is ever uploaded by mistake, deleting it is not enough, because it stays in the history. Remove the access in the Google account and create new credentials.
 
 ## Troubleshooting and settings reference
 
@@ -551,6 +627,9 @@ Most problems show up as a line in the server window; the table names the line a
 | `Index queue full, dropped ...` | More than 100 videos waiting | Use the indexing command for one day at a time |
 | `Only one usage of each socket address` | Another server runs on that port | Close it, or start with `--port 8080` |
 | Very slow searches by plate | Plates of those videos were never read | Run `python -m backend.scripts.read_plates --all` once |
+| “Windows protected your PC” when installing | The installer is not code-signed | Choose **More info**, then **Run anyway** |
+| `SETUP FAILED` in the installer window | The network dropped while downloading libraries | Start **Repair AI Vision Search** from the Start menu; details are in `setup.log` |
+| Snapshot or clip shows “not found” on an old link | Version 1.0.1 serves results only by plain file name | Open the result again from the history page |
 
 ### Settings in .env
 
