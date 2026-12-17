@@ -14,15 +14,37 @@ from backend.gdrive import gdrive_storage
 
 media_bp = Blueprint("media_api", __name__)
 
+# Media is served only by bare file name, from its own folder, and only with these extensions.
+# A full or relative path in the URL never reaches the disk: before this rule, /media/query/token.json
+# returned the Google Drive sign-in and /media/query/.env the settings file.
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+FRAME_EXTS = {".jpg", ".jpeg", ".png"}
+CLIP_EXTS = {".mp4"}
+STORED_VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv", ".m4v", ".webm", ".wmv", ".mpg", ".ts", ".3gp"}
+
+
+def _media_name(fname, allowed_exts):
+    """The bare file name if it is a plain media file name, else None."""
+    name = os.path.basename(fname.replace("\\", "/"))
+    if not name or name.startswith(".") or os.path.splitext(name)[1].lower() not in allowed_exts:
+        return None
+    return name
+
+
+def _inside(path, folder):
+    """True when path (after resolving links and '..') lies inside folder."""
+    try:
+        real_path, real_folder = os.path.realpath(path), os.path.realpath(folder)
+        return os.path.commonpath([real_path, real_folder]) == real_folder
+    except ValueError:  # different drives on Windows
+        return False
+
 
 @media_bp.route("/media/query/<path:fname>")
 def media_query(fname):
-    base_fname = os.path.basename(fname)
-    local_file = os.path.join(QUERY_DIR, base_fname)
-    if os.path.exists(local_file):
+    base_fname = _media_name(fname, IMAGE_EXTS)
+    if base_fname and os.path.isfile(os.path.join(QUERY_DIR, base_fname)):
         return send_from_directory(QUERY_DIR, base_fname)
-    if os.path.exists(fname) and os.path.isfile(fname):
-        return send_from_directory(os.path.dirname(fname), os.path.basename(fname))
     return "Query image not found", 404
 
 
@@ -89,12 +111,12 @@ def _create_fallback_evidence_frame(base_fname, dest_path):
 
 @media_bp.route("/media/frame/<path:fname>")
 def media_frame(fname):
-    base_fname = os.path.basename(fname)
+    base_fname = _media_name(fname, FRAME_EXTS)
+    if not base_fname:
+        return "Frame not found", 404
     local_file = os.path.join(FRAMES_DIR, base_fname)
     if os.path.exists(local_file) and os.path.getsize(local_file) > 100:
         return send_from_directory(FRAMES_DIR, base_fname)
-    if os.path.exists(fname) and os.path.isfile(fname) and os.path.getsize(fname) > 100:
-        return send_from_directory(os.path.dirname(fname), os.path.basename(fname))
 
     # Fallback 1: Extract snapshot frame from local clip if available
     clip_candidate = base_fname.replace("frame_", "clip_").rsplit(".", 1)[0] + ".mp4"
@@ -120,12 +142,12 @@ def media_frame(fname):
 
 @media_bp.route("/media/clip/<path:fname>")
 def media_clip(fname):
-    base_fname = os.path.basename(fname)
+    base_fname = _media_name(fname, CLIP_EXTS)
+    if not base_fname:
+        return "Clip not found locally", 404
     local_file = os.path.join(CLIPS_DIR, base_fname)
     if os.path.exists(local_file) and os.path.getsize(local_file) > 1024:
         return send_from_directory(CLIPS_DIR, base_fname, mimetype="video/mp4", conditional=True)
-    if os.path.exists(fname) and os.path.isfile(fname) and os.path.getsize(fname) > 1024:
-        return send_from_directory(os.path.dirname(fname), os.path.basename(fname), mimetype="video/mp4", conditional=True)
 
     # Self-healing fallback: Generate on-the-fly 5-second video clip from the evidence frame
     frame_candidate = base_fname.replace("clip_", "frame_").rsplit(".", 1)[0] + ".jpg"
@@ -159,10 +181,10 @@ def media_clip(fname):
 @media_bp.route("/media/stored")
 def media_stored():
     path = request.args.get("path", "")
-    real_dataset = os.path.realpath(DATASET_DIR)
-    real_recordings = os.path.realpath(LIVE_RECORDINGS_DIR)
-    real_path = os.path.realpath(path)
-    if not (real_path.startswith(real_dataset) or real_path.startswith(real_recordings)):
+    real_path = os.path.realpath(path) if path else ""
+    if (not real_path or not os.path.isfile(real_path)
+            or os.path.splitext(real_path)[1].lower() not in STORED_VIDEO_EXTS
+            or not (_inside(real_path, DATASET_DIR) or _inside(real_path, LIVE_RECORDINGS_DIR))):
         return "forbidden", 403
     return send_from_directory(os.path.dirname(real_path), os.path.basename(real_path), mimetype="video/mp4", conditional=True)
 
