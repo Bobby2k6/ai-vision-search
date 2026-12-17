@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Vision Search Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css?v={{ range(1000, 99999) | random }}">
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AI Vision Search Platform</span>
+          <span class="brand-subtitle">Intelligent Visual Surveillance & Target Search</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </button>
+        <button class="nav-tab" data-tab="search" onclick="switchTab('search')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Live Search & Stream
+        </button>
+        <button class="nav-tab" data-tab="history" onclick="switchTab('history')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          Match History
+        </button>
+        <button class="nav-tab" data-tab="system" onclick="switchTab('system')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Platform Info
+        </button>
+      </nav>
+
+      <div class="nav-status">
+        <!-- Notification Bell Icon & Dropdown -->
+        <div class="notif-wrapper">
+          <button class="notif-btn" id="notifBtn" onclick="toggleNotifDropdown(event)" title="Notifications">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-badge" id="notifBadge" style="display: none;">0</span>
+          </button>
+          
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-header">
+              <div class="notif-title-row">
+                <span class="notif-title">Notifications</span>
+                <span class="notif-count-pill" id="notifCountPill">0 new</span>
+              </div>
+              <button class="btn btn-sm btn-outline notif-clear-btn" onclick="clearAllNotifications()">Clear All</button>
+            </div>
+            <div class="notif-list" id="notifList">
+              <div class="notif-empty" id="notifEmpty">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <span>No search notifications yet</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <span class="cam-status-pill" id="navCamPill">
+          <span class="status-dot" id="navCamDot"></span>
+          <span id="navCamText">Checking...</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: HOME PAGE                                                    -->
+    <!-- =================================================================== -->
+    <section id="tab-home" class="tab-content active">
+      <!-- Hero Banner -->
+      <div class="hero-card">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span> Visual Intelligence Platform
+          </div>
+          <h1 class="hero-title">AI-Based Image Search in Live & Stored Videos</h1>
+          <p class="hero-description">
+            Continuous real-time video intelligence for visual search and surveillance. Search target persons, cars, or bikes across live camera feeds and historical 5-minute segmented video recordings with sub-second accuracy.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="switchTab('search')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Open Live Search & Stream
+            </button>
+            <button class="btn btn-secondary" onclick="switchTab('history')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              View Match History
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-preview">
+          <div class="preview-header">
+            <span class="preview-title">Live Camera Feed Preview</span>
+            <span class="badge badge-live" id="heroLiveBadge">LIVE</span>
+          </div>
+          <div class="preview-video-box">
+            <img id="heroLiveStream" class="hero-stream-img" src="/video_feed?ts=0" alt="Live Camera" onerror="restartStream()">
+            <div class="stream-overlay-tag">Camera Sensor 0</div>
+          </div>
+          <div class="preview-footer">
+            <span id="heroCamFooterText">Camera Active</span>
+            <button class="btn btn-sm btn-outline" onclick="toggleCamera()">Toggle Camera</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live System HUD Metrics with Person + Vehicle Breakdown (No Explanations) -->
+      <div class="metrics-grid">
+        <!-- Card 1: Searches Done (Persons + Vehicles) -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-data">
+              <div class="metric-value" id="hudTotalQueries">0</div>
+              <div class="metric-label">Searches Done (Persons + Vehicles)</div>
+            </div>
+            <div class="metric-icon metric-blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+            </div>
+          </div>
+          <div class="metric-footer">
+            <span>Target Breakdown</span>
+            <span class="metric-badge">👤 Persons: <strong id="hudPersonSearches">0</strong> &bull; 🚗 Vehicles: <strong id="hudVehicleSearches">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 2: Findings Found (Persons + Vehicles) -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-data">
+              <div class="metric-value" id="hudTotalMatches">0</div>
+              <div class="metric-label">Findings Found (Persons + Vehicles)</div>
+            </div>
+            <div class="metric-icon metric-purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+          </div>
+          <div class="metric-footer">
+            <span>Found Breakdown</span>
+            <span class="metric-badge">👤 Persons: <strong id="hudPersonFindings">0</strong> &bull; 🚗 Vehicles: <strong id="hudVehicleFindings">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 3: Stored Video Findings (Google Drive) -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-data">
+              <div class="metric-value" id="hudStoredMatchesCard">0</div>
+              <div class="metric-label">Stored Video Findings (Drive)</div>
+            </div>
+            <div class="metric-icon metric-cyan">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+            </div>
+          </div>
+          <div class="metric-footer">
+            <span>Drive Findings</span>
+            <span class="metric-badge">👤 <strong id="hudStoredPersonFindings">0</strong> &bull; 🚗 <strong id="hudStoredVehicleFindings">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 4: Live Stream Findings -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-data">
+              <div class="metric-value" id="hudLiveMatchesCard">0</div>
+              <div class="metric-label">Live Stream Findings</div>
+            </div>
+            <div class="metric-icon metric-green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7 16 12 23 17 23 7z"/><rect width="15" height="14" x="1" y="5" rx="2"/></svg>
+            </div>
+          </div>
+          <div class="metric-footer">
+            <span>Live Findings</span>
+            <span class="metric-badge">👤 <strong id="hudLivePersonFindings">0</strong> &bull; 🚗 <strong id="hudLiveVehicleFindings">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 5: Indexed Visual Vectors -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-data">
+              <div class="metric-value" id="hudIndexSize">0</div>
+              <div class="metric-label">Indexed Visual Vectors (Memory)</div>
+            </div>
+            <div class="metric-icon metric-amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </div>
+          </div>
+          <div class="metric-footer">
+            <span>Vector Index</span>
+            <span class="metric-badge">👤 <strong id="hudPersonVectors">0</strong> &bull; 🚗 <strong id="hudVehicleVectors">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Card 6: Google Drive Cloud Videos -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <div class="metric-data">
+              <div class="metric-value" id="hudTotalRecordings">0</div>
+              <div class="metric-label" style="display:flex; align-items:center; gap:6px;">
+                Google Drive Cloud Videos
+                <a href="https://drive.google.com/drive/my-drive" id="gdriveHeaderLink" target="_blank" rel="noopener noreferrer" title="Open Google Drive in new tab" style="color:var(--accent-cyan); display:inline-flex; align-items:center;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="14" y1="14" y2="10"/></svg>
+                </a>
+              </div>
+            </div>
+            <a href="https://drive.google.com/drive/my-drive" id="gdriveIconLink" target="_blank" rel="noopener noreferrer" title="Open Google Drive in new tab" class="metric-icon metric-rose" style="text-decoration:none; cursor:pointer;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            </a>
+          </div>
+          <div class="metric-footer">
+            <span>Cloud Uploads</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="metric-badge"><span id="hudUploadedRecordings">0</span> Uploaded &bull; Zero Disk</span>
+              <a href="https://drive.google.com/drive/my-drive" id="hudGdriveCardLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:0.72rem; display:inline-flex; align-items:center; gap:4px; text-decoration:none; border-color:rgba(244,63,94,0.4); color:var(--text-primary);">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="14" y1="14" y2="10"/></svg>
+                Open Drive
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Upload Section on Home -->
+      <div class="card home-upload-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Quick Target Image Search</h2>
+            <p class="card-subtitle">Upload a photo of a person, car, motorcycle, or bike to search immediately</p>
+          </div>
+        </div>
+        <form class="upload-bar" id="homeUploadForm">
+          <div class="file-input-wrapper">
+            <input type="file" id="homeQueryImage" accept="image/*" required>
+            <label for="homeQueryImage" class="file-input-label">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span id="homeFileLabelText">Choose target image...</span>
+            </label>
+          </div>
+          <div class="query-name-input-wrapper">
+            <input type="text" id="homeQueryName" class="form-input query-name-input" placeholder="Query Name (e.g. John Doe, Red Car, Bike 42)">
+          </div>
+          <div class="query-name-input-wrapper">
+            <input type="text" id="homeQueryPlate" class="form-input query-name-input font-mono" placeholder="License Plate (Optional, e.g. AP39AB1234)">
+          </div>
+          <div class="query-name-input-wrapper">
+            <select id="homeVehicleType" class="form-input query-name-input vehicle-type-select" title="Vehicle type in the photo">
+              <option value="auto" selected>Vehicle type: Auto-detect</option>
+              <option value="car">Car / 4-wheeler</option>
+              <option value="motorcycle">Bike / Motorcycle</option>
+              <option value="bicycle">Bicycle</option>
+            </select>
+          </div>
+          <div class="search-source-selector home-source-selector">
+            <span class="search-source-label">Search Source:</span>
+            <div class="search-source-options">
+              <label class="source-radio-label">
+                <input type="radio" name="home_search_source" value="stored" id="home_source_stored">
+                <span>☁️ Google Drive (Stored)</span>
+              </label>
+              <label class="source-radio-label">
+                <input type="radio" name="home_search_source" value="live" id="home_source_live">
+                <span>🔴 Live Capture</span>
+              </label>
+              <label class="source-radio-label">
+                <input type="radio" name="home_search_source" value="both" id="home_source_both" checked>
+                <span>⚡ Both</span>
+              </label>
+              <label class="source-radio-label">
+                <input type="radio" name="home_search_source" value="manual" id="home_source_manual">
+                <span>📁 My Videos</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Footage uploaded from this computer (filled by my_videos.js) -->
+          <div class="my-videos-panel" id="homeMyVideos" style="display: none;"></div>
+
+          <!-- Date/Hour Range Filter for Stored Search -->
+          <div class="date-range-filter" id="homeDateRangeFilter" style="display: none; margin-top: 12px; padding: 12px; background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3); border-radius: 8px;">
+            <div class="filter-row" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+              <div style="flex: 1; min-width: 160px;">
+                <label class="filter-label" style="font-size: 0.78rem;">From Date:</label>
+                <input type="date" id="homeDateFrom" class="form-input" style="font-size: 0.85rem;">
+              </div>
+              <div style="flex: 1; min-width: 160px;">
+                <label class="filter-label" style="font-size: 0.78rem;">To Date:</label>
+                <input type="date" id="homeDateTo" class="form-input" style="font-size: 0.85rem;">
+              </div>
+              <div style="flex: 1; min-width: 120px;">
+                <label class="filter-label" style="font-size: 0.78rem;">From Hour (0-23):</label>
+                <input type="number" id="homeHourFrom" class="form-input" min="0" max="23" style="font-size: 0.85rem; width: 80px;">
+              </div>
+              <div style="flex: 1; min-width: 120px;">
+                <label class="filter-label" style="font-size: 0.78rem;">To Hour (0-23):</label>
+                <input type="number" id="homeHourTo" class="form-input" min="0" max="23" style="font-size: 0.85rem; width: 80px;">
+              </div>
+            </div>
+            <div class="filter-hint" style="margin-top: 8px; font-size: 0.72rem; color: var(--text-secondary);">
+              <span>💡 </span>Filter Google Drive recordings by date range (YYYY-MM-DD) and hour (0-23, 24hr format).
+              Example: May 10-13, 2025 → From: 2025-05-10, To: 2025-05-13. Hours optional.
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Start AI Search
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: LIVE SEARCH & STREAM DASHBOARD                                -->
+    <!-- =================================================================== -->
+    <section id="tab-search" class="tab-content">
+      <!-- Camera & Stream Control Bar -->
+      <div class="card stream-card">
+        <div class="stream-toolbar">
+          <div class="stream-info">
+            <div class="status-indicator">
+              <span class="status-dot" id="streamCamDot"></span>
+              <strong id="streamCamLabel">Live Camera: Initializing...</strong>
+            </div>
+            <div class="stream-subtext" id="streamSubInfo">Indexed Vectors: 0</div>
+            <div class="recording-indicator" id="recordingBadge" style="display: none;">
+              <span class="rec-dot"></span>
+              <span>REC <strong id="recFileName">Segment</strong></span>
+            </div>
+          </div>
+          <div class="stream-buttons">
+            <button class="btn btn-secondary btn-sm" id="camToggleBtn" onclick="toggleCamera()">
+              Start Live Camera
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="restartStream()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              Refresh Stream
+            </button>
+          </div>
+        </div>
+
+        <div id="camErrorBox" class="alert alert-danger" style="display:none;"></div>
+
+        <!-- Video Stream Player -->
+        <div class="live-stream-container">
+          <img id="mainLiveStream" class="live-stream-feed" src="/video_feed?ts=0" alt="Live Camera Feed" onerror="restartStream()">
+        </div>
+        <div id="streamStatusText" class="stream-status-footer">Connecting to camera stream...</div>
+      </div>
+
+      <!-- Upload Query Card -->
+      <div class="card upload-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Upload Target Search Image</h2>
+            <p class="card-subtitle">Upload a photo to automatically start searching live & historical video</p>
+          </div>
+        </div>
+        <form id="searchUploadForm" class="upload-form">
+          <div class="upload-dropzone" id="dropZone">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <p class="dropzone-text">Drag & drop your target photo here, or <span>browse file</span></p>
+            <span class="dropzone-sub">Supports JPEG, PNG photos of persons, cars, motorcycles, bicycles</span>
+            <input type="file" id="searchQueryImage" name="query_image" accept="image/*" required>
+          </div>
+          <div class="query-name-field-row" style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:200px;">
+              <label for="searchQueryName" class="filter-label">Query / Target Name (Optional):</label>
+              <input type="text" id="searchQueryName" class="form-input query-name-input" placeholder="e.g. John Doe, Suspect Red Sedan, Delivery Bike">
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="searchQueryPlate" class="filter-label">License Plate (Optional, Auto-detected if blank):</label>
+              <input type="text" id="searchQueryPlate" name="query_plate_text" class="form-input query-name-input font-mono" placeholder="e.g. AP39AB1234, RASA">
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="searchVehicleType" class="filter-label">Vehicle Type (if the photo shows a vehicle):</label>
+              <select id="searchVehicleType" name="vehicle_type" class="form-input query-name-input vehicle-type-select">
+                <option value="auto" selected>Auto-detect</option>
+                <option value="car">Car / 4-wheeler</option>
+                <option value="motorcycle">Bike / Motorcycle</option>
+                <option value="bicycle">Bicycle</option>
+              </select>
+            </div>
+          </div>
+          <div class="search-source-selector">
+            <span class="search-source-label">Search Source:</span>
+            <div class="search-source-options">
+              <label class="source-radio-label">
+                <input type="radio" name="search_source" value="stored" id="source_stored">
+                <span>☁️ Google Drive Archive</span>
+              </label>
+              <label class="source-radio-label">
+                <input type="radio" name="search_source" value="live" id="source_live">
+                <span>🔴 Live Camera</span>
+              </label>
+              <label class="source-radio-label">
+                <input type="radio" name="search_source" value="both" id="source_both" checked>
+                <span>⚡ Both (Recommended)</span>
+              </label>
+              <label class="source-radio-label">
+                <input type="radio" name="search_source" value="manual" id="source_manual">
+                <span>📁 My Videos</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Footage uploaded from this computer (filled by my_videos.js) -->
+          <div class="my-videos-panel" id="searchMyVideos" style="display: none;"></div>
+
+          <!-- Date/Hour Range Filter for Stored Search -->
+          <div class="date-range-filter" id="searchDateRangeFilter" style="display: none; margin-top: 12px; padding: 12px; background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.3); border-radius: 8px;">
+            <div class="filter-row" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+              <div style="flex: 1; min-width: 160px;">
+                <label class="filter-label" style="font-size: 0.78rem;">From Date:</label>
+                <input type="date" id="searchDateFrom" class="form-input" style="font-size: 0.85rem;">
+              </div>
+              <div style="flex: 1; min-width: 160px;">
+                <label class="filter-label" style="font-size: 0.78rem;">To Date:</label>
+                <input type="date" id="searchDateTo" class="form-input" style="font-size: 0.85rem;">
+              </div>
+              <div style="flex: 1; min-width: 120px;">
+                <label class="filter-label" style="font-size: 0.78rem;">From Hour (0-23):</label>
+                <input type="number" id="searchHourFrom" class="form-input" min="0" max="23" style="font-size: 0.85rem; width: 80px;">
+              </div>
+              <div style="flex: 1; min-width: 120px;">
+                <label class="filter-label" style="font-size: 0.78rem;">To Hour (0-23):</label>
+                <input type="number" id="searchHourTo" class="form-input" min="0" max="23" style="font-size: 0.85rem; width: 80px;">
+              </div>
+            </div>
+            <div class="filter-hint" style="margin-top: 8px; font-size: 0.72rem; color: var(--text-secondary);">
+              <span>💡 </span>Filter Google Drive recordings by date range (YYYY-MM-DD) and hour (0-23, 24hr format).
+              Example: May 10-13, 2025 → From: 2025-05-10, To: 2025-05-13. Hours optional.
+            </div>
+          </div>
+          <div class="upload-submit-row">
+            <span id="selectedFileName" class="selected-file-text"></span>
+            <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Start Target Search
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Searches Section with CLEAR ALL SEARCH HISTORY button -->
+      <div class="searches-header-row">
+        <div>
+          <h2 class="section-title">Search Queries</h2>
+          <p class="section-subtitle">Active and previous image searches</p>
+        </div>
+        <div class="searches-action-buttons">
+          <button class="btn btn-outline btn-sm" onclick="loadExistingQueries()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Refresh
+          </button>
+          <button class="btn btn-danger btn-sm" id="clearAllSearchesBtn" onclick="clearAllSearches()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+            Clear All Searches
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Cards Container -->
+      <div id="searchesContainer" class="searches-container"></div>
+      <div id="noSearchesCard" class="card empty-card">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <p>No active searches yet. Upload a target image above to begin searching.</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: MATCH HISTORY                                                -->
+    <!-- =================================================================== -->
+    <section id="tab-history" class="tab-content">
+      <div class="history-header-toolbar">
+        <div>
+          <!-- <h2 class="section-title">Detection History by Query Image</h2>
+          <p class="section-subtitle">Chronological record of all occurrences and timestamps for each uploaded target</p> -->
+          <h2 class="section-title">Detection History & Visual Intelligence Archive</h2>
+          <p class="section-subtitle">Chronological audit trail, evidence frames, and video clips for all uploaded search targets</p>
+        </div>
+        <div class="history-toolbar-actions">
+          <div class="view-switch-pills">
+            <button class="view-pill active" id="btnViewGrouped" onclick="switchHistoryView('grouped')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              By Target Query
+            </button>
+            <button class="view-pill" id="btnViewTables" onclick="switchHistoryView('tables')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg>
+              Global Master Feed
+            </button>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="exportHistoryCSV()" title="Download current filtered detection log as CSV">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button class="btn btn-outline btn-sm" id="btnSyncDriveVideos" onclick="syncDriveRecordings()" title="Scan Google Drive across all dates/hours and register cloud recordings">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Sync Drive Videos
+          </button>
+          <button class="btn btn-outline btn-sm" id="btnSyncDrive" onclick="syncAllHistoryToDrive()" title="Export all query history records and reports into Google Drive / History / folder">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            Export to Drive
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="refreshHistoryTables()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            Refresh
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllSearches()">
+            Clear All History
+          </button>
+        </div>
+      </div>
+
+      <!-- History KPI Summary Metrics Ribbon -->
+      <div class="history-kpi-ribbon" id="historyKpiRibbon">
+        <div class="kpi-chip">
+          <span class="kpi-icon">🎯</span>
+          <div class="kpi-info">
+            <strong id="histKpiTotal">0</strong>
+            <span>Total Matches</span>
+          </div>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-icon">🔴</span>
+          <div class="kpi-info">
+            <strong id="histKpiLive">0</strong>
+            <span>Live Camera</span>
+          </div>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-icon">☁️</span>
+          <div class="kpi-info">
+            <strong id="histKpiStored">0</strong>
+            <span>Drive Archive</span>
+          </div>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-icon">👤</span>
+          <div class="kpi-info">
+            <strong id="histKpiPersons">0</strong>
+            <span>Persons</span>
+          </div>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-icon">🚗</span>
+          <div class="kpi-info">
+            <strong id="histKpiVehicles">0</strong>
+            <span>Vehicles</span>
+          </div>
+        </div>
+        <div class="kpi-chip">
+          <span class="kpi-icon">🔍</span>
+          <div class="kpi-info">
+            <strong id="histKpiTargets">0</strong>
+            <span>Targets Tracked</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Date Range, Interactive Search & Query Filter Calendar Bar -->
+      <div class="card history-filter-bar">
+        <!-- Top Row: Dynamic Search Bar and Quick Date Presets -->
+        <div class="filter-top-row">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="histSearchInput" class="filter-search-input" placeholder="Search by query name, ID, vehicle, person, plate, video name..." oninput="onHistorySearchInput()">
+            <button class="clear-search-btn" id="histClearSearchBtn" onclick="clearHistorySearchInput()" style="display: none;" title="Clear search">✕</button>
+          </div>
+
+          <div class="date-presets-wrapper">
+            <span class="preset-label">Presets:</span>
+            <div class="preset-buttons">
+              <button class="preset-btn active" id="presetBtn-all" onclick="setDatePreset('all')">All Time</button>
+              <button class="preset-btn" id="presetBtn-today" onclick="setDatePreset('today')">Today</button>
+              <button class="preset-btn" id="presetBtn-yesterday" onclick="setDatePreset('yesterday')">Yesterday</button>
+              <button class="preset-btn" id="presetBtn-7days" onclick="setDatePreset('7days')">Last 7 Days</button>
+              <button class="preset-btn" id="presetBtn-30days" onclick="setDatePreset('30days')">Last 30 Days</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Target Select + Source + Target Type + Date Pickers -->
+        <div class="filter-inputs-group">
+          <div class="filter-field filter-field-query">
+            <label for="histQueryFilter" class="filter-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Target Query:
+            </label>
+            <select id="histQueryFilter" class="filter-select" onchange="onHistoryFilterChange()">
+              <option value="">All Uploaded Targets</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="histSourceFilter" class="filter-label">Source:</label>
+            <select id="histSourceFilter" class="filter-select" onchange="onHistoryFilterChange()">
+              <option value="">All Sources (Live & Stored)</option>
+              <option value="stored">☁️ Google Drive Archive</option>
+              <option value="live">🔴 Live Stream</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="histTypeFilter" class="filter-label">Type:</label>
+            <select id="histTypeFilter" class="filter-select" onchange="onHistoryFilterChange()">
+              <option value="">All Target Types</option>
+              <option value="person">👤 Person</option>
+              <option value="vehicle">🚗 Vehicles (All)</option>
+              <option value="car">Car</option>
+              <option value="motorcycle">Motorcycle</option>
+              <option value="bicycle">Bicycle</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="histFromDate" class="filter-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              From Date:
+            </label>
+            <input type="date" id="histFromDate" class="filter-date-input" onchange="onHistoryDateInputChange()" oninput="onHistoryDateInputChange()">
+          </div>
+
+          <div class="filter-field">
+            <label for="histToDate" class="filter-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              To Date:
+            </label>
+            <input type="date" id="histToDate" class="filter-date-input" onchange="onHistoryDateInputChange()" oninput="onHistoryDateInputChange()">
+          </div>
+
+          <div class="filter-buttons">
+            <button class="btn btn-primary btn-sm" onclick="applyHistoryDateFilter()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Apply Filter
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="resetHistoryDateFilter()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div id="filterStatusBadge" class="filter-status-row" style="display:none;">
+          <span class="active-filter-tag" id="activeFilterText">Filtered: All Dates</span>
+          <span class="cloud-archive-hint" id="cloudArchiveHint"></span>
+          <button class="clear-filter-link" onclick="resetHistoryDateFilter()">✕ Clear Filter</button>
+        </div>
+      </div>
+
+      <!-- Quick Status Filter Chips & Target Sorting Toolbar -->
+      <div class="history-quick-chips-bar" id="historyQuickChipsBar">
+        <div class="quick-chips-group">
+          <span class="preset-label">Quick Filter:</span>
+          <button class="quick-chip-btn active" id="qchip-all" onclick="setQuickStatusChip('all')">All Targets</button>
+          <button class="quick-chip-btn" id="qchip-matches" onclick="setQuickStatusChip('matches')">🔥 With Matches</button>
+          <button class="quick-chip-btn" id="qchip-live" onclick="setQuickStatusChip('live')">🔴 Live Sighted</button>
+          <button class="quick-chip-btn" id="qchip-stored" onclick="setQuickStatusChip('stored')">☁️ Cloud Archive</button>
+          <button class="quick-chip-btn" id="qchip-highscore" onclick="setQuickStatusChip('highscore')">⭐ High Confidence (&ge;70%)</button>
+        </div>
+        <div class="target-sort-controls">
+          <label for="targetSortSelect">Sort Targets:</label>
+          <select id="targetSortSelect" class="target-sort-select" onchange="onTargetSortChange()">
+            <option value="matches_desc">🔥 Most Matches First</option>
+            <option value="score_desc">⭐ Highest Confidence %</option>
+            <option value="latest_seen">⏱ Latest Sighting Seen</option>
+            <option value="uploaded_desc">📅 Recently Uploaded</option>
+            <option value="name_asc">🔤 Name (A &rarr; Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dedicated Warning Card When Selected Dates Are Not in Google Drive / Storage -->
+      <div id="noDataDriveCard" class="card empty-card no-data-drive-card" style="display:none;">
+        <div class="no-data-icon">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="10" y1="14" x2="14" y2="18"/>
+            <line x1="14" y1="14" x2="10" y2="18"/>
+          </svg>
+        </div>
+        <h3 class="no-data-title">No Video Data Available for Selected Dates</h3>
+        <p class="no-data-desc" id="noDataDriveMsg">
+          The given dates data is not available in Google Drive recordings or detection archives.
+        </p>
+        <p class="no-data-hint" id="availableDatesNotice"></p>
+        <div class="no-data-actions">
+          <button class="btn btn-primary btn-sm" onclick="resetHistoryDateFilter()">
+            View All Available Recordings
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="setDatePreset('today')">
+            View Today's Footage
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: Query-by-Query Timestamp Timeline (Default) -->
+      <div id="queryHistorySection" class="query-history-wrapper">
+        <!-- Target Query Toolbar & Pagination Controls (Top) -->
+        <div class="target-pagination-bar" id="targetPaginationBarTop">
+          <div class="target-pagination-info" id="targetPaginationInfo">Showing Targets 0 of 0</div>
+          <div class="target-pagination-actions">
+            <button class="global-collapse-toggle-btn" id="btnToggleAllCollapse" onclick="toggleAllCardsCollapse()">
+              Collapse All
+            </button>
+            <button class="target-page-btn" id="btnTargetPrev" onclick="changeTargetPage(-1)" disabled>&laquo; Prev</button>
+            <span class="pagination-info" id="targetPageIndicator">Page 1 of 1</span>
+            <button class="target-page-btn" id="btnTargetNext" onclick="changeTargetPage(1)" disabled>Next &raquo;</button>
+          </div>
+        </div>
+
+        <div id="queryHistoryList" class="query-history-list"></div>
+
+        <!-- Target Query Pagination Controls (Bottom) -->
+        <div class="target-pagination-bar" id="targetPaginationBarBottom" style="margin-top: 14px;">
+          <div class="target-pagination-info" id="targetPaginationInfoBottom">Showing Targets 0 of 0</div>
+          <div class="target-pagination-actions">
+            <button class="target-page-btn" id="btnTargetPrevBottom" onclick="changeTargetPage(-1)" disabled>&laquo; Prev</button>
+            <button class="target-page-btn" id="btnTargetNextBottom" onclick="changeTargetPage(1)" disabled>Next &raquo;</button>
+          </div>
+        </div>
+
+        <div id="noQueryHistCard" class="card empty-card" style="display:none;">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <p>No detection history recorded yet. Upload target photos on the Search tab to record matches.</p>
+        </div>
+      </div>
+
+      <!-- VIEW 2: Global Master Event Feed Table -->
+      <div id="tablesHistorySection" class="global-history-wrapper" style="display:none;">
+        <div class="card global-feed-card">
+          <div class="card-header global-feed-header">
+            <div>
+              <h2 class="card-title">Chronological Master Detection Log</h2>
+              <p class="card-subtitle" id="globalFeedSubtitle">All visual matches captured across live and historical video archives</p>
+            </div>
+            <div class="global-feed-actions">
+              <span class="pagination-info" id="globalFeedPaginationInfo">Showing 0 detections</span>
+              <button class="btn btn-outline btn-sm" id="btnPrevPage" onclick="changeGlobalPage(-1)" disabled>&laquo; Prev</button>
+              <button class="btn btn-outline btn-sm" id="btnNextPage" onclick="changeGlobalPage(1)" disabled>Next &raquo;</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table global-master-table" id="globalMasterTable">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">Evidence</th>
+                  <th>Target Info</th>
+                  <th>Type</th>
+                  <th>Source</th>
+                  <th>Match Confidence</th>
+                  <th>Event Date & Time</th>
+                  <th>Video Archive / Offset</th>
+                  <th>License Plate</th>
+                  <th style="width: 110px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="globalMasterBody">
+                <tr><td colspan="9" class="empty-cell">Loading detection history log...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: PLATFORM INFO & USER GUIDE                                   -->
+    <!-- =================================================================== -->
+    <section id="tab-system" class="tab-content">
+      <!-- Guide Hero Banner -->
+      <div class="guide-hero">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span> Platform Overview & User Guide
+        </div>
+        <h2 class="guide-hero-title">How the AI Vision Search Platform Works</h2>
+        <p class="guide-hero-desc">
+          This platform enables automated, intelligent visual search and real-time surveillance across camera networks. Operators can upload target images (persons, vehicles, bicycles) to locate historical sightings in recorded footage or receive real-time alerts whenever a target is spotted on live camera feeds.
+        </p>
+      </div>
+
+      <!-- Step-by-Step Workflow Guide -->
+      <div class="card">
+        <h2 class="card-title">Quick-Start User Workflow</h2>
+        <p class="card-subtitle">Follow these 4 simple steps to perform visual target searches</p>
+
+        <div class="guide-steps-grid">
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-num">1</div>
+              <div class="step-title">Upload Target Image</div>
+            </div>
+            <div class="step-desc">
+              Upload a clear photo of the person or vehicle you wish to find via the upload box or drag & drop. The platform automatically extracts visual biometric and appearance profiles.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-num">2</div>
+              <div class="step-title">Select Search Scope</div>
+            </div>
+            <div class="step-desc">
+              Choose your search mode: <strong>Stored Videos</strong> (searches all historical recorded archives), <strong>Live Capture</strong> (monitors ongoing camera stream), or <strong>Both</strong>.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-num">3</div>
+              <div class="step-title">Automated AI Scanning</div>
+            </div>
+            <div class="step-desc">
+              The AI engine scans footage at high speed. You will receive an instant notification alert in the header bell the moment matches are found or search completes.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-header">
+              <div class="step-num">4</div>
+              <div class="step-title">Review Match Evidence</div>
+            </div>
+            <div class="step-desc">
+              Inspect detected match frames with bounding boxes, continuous real-world timestamps, and stream 5-second video clips directly from secure cloud storage.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Capabilities Grid -->
+      <div class="card">
+        <h2 class="card-title">Core Platform Modules & Features</h2>
+        <p class="card-subtitle">Key functionalities available to operators and security personnel</p>
+
+        <div class="guide-cards-grid">
+          <div class="guide-card">
+            <div class="guide-card-icon">📹</div>
+            <div class="guide-card-title">Real-Time Live Surveillance</div>
+            <div class="guide-card-desc">
+              Continuous live camera streaming with active watchlist monitoring. Automatically cuts and preserves 5-second event clips with burned-in timestamp overlays upon any target match.
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-card-icon">☁️</div>
+            <div class="guide-card-title">Cloud Video Archiving</div>
+            <div class="guide-card-desc">
+              Continuous video recordings are automatically split into 5-minute segments and stored hierarchically in Google Drive (<code>YEAR / MONTH / DATE / HOUR</code>) with zero local storage footprint.
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-card-icon">📅</div>
+            <div class="guide-card-title">Timeline & Calendar Filters</div>
+            <div class="guide-card-desc">
+              Easily filter match history by specific target query, date range (From Date to To Date), or detection source to generate focused chronological investigative reports.
+            </div>
+          </div>
+
+          <div class="guide-card">
+            <div class="guide-card-icon">🔔</div>
+            <div class="guide-card-title">Instant Smart Notifications</div>
+            <div class="guide-card-desc">
+              In-app header bell alerts and browser desktop notifications update operators instantly when background video searches complete or when a monitored target is spotted live.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operator Guidelines & FAQ -->
+      <div class="card">
+        <h2 class="card-title">Operator Best Practices & FAQ</h2>
+        <p class="card-subtitle">Tips for achieving optimal search accuracy and efficiency</p>
+
+        <div class="faq-grid">
+          <div class="faq-item">
+            <div class="faq-question">📷 Best Image Upload Recommendations</div>
+            <div class="faq-answer">
+              For person searches, upload clear, unobstructed facial photos. For vehicle searches, ensure the vehicle body and color are prominently visible. Avoid heavily cropped or extreme low-resolution images.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">📊 Understanding Match Confidence</div>
+            <div class="faq-answer">
+              Match similarity scores above 60% indicate high-confidence visual identity matches. The platform displays exact match percentages on each detection card for easy verification.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">🔒 Zero Local Device Storage</div>
+            <div class="faq-answer">
+              All 5-minute video recordings, match snapshot frames, and event video clips are stored directly in Google Drive cloud storage, ensuring no disk space is permanently consumed on the edge device.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">⏱️ Accurate Event Timestamps</div>
+            <div class="faq-answer">
+              Every detected frame and video clip includes a continuous, burned-in timestamp overlay reflecting the exact real-world date and time the event occurred.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Operational Parameters -->
+      <div class="card">
+        <h2 class="card-title">Platform Specifications</h2>
+        <p class="card-subtitle">Current operational parameters and system configuration</p>
+
+        <div class="sys-info-grid">
+          <div class="info-item">
+            <span class="info-label">Supported Target Types</span>
+            <span class="info-value">Persons (Facial Biometrics), Cars, Motorcycles, Bicycles</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Search Scope</span>
+            <span class="info-value">Real-Time Camera Stream & Historical Cloud Recordings</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Continuous Recording Segment</span>
+            <span class="info-value">5 Minutes per Segment (Continuous Cloud Upload)</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Cloud Storage Architecture</span>
+            <span class="info-value">Google Drive Cloud (YEAR / MONTH / DATE / HOUR)</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Match Event Evidence</span>
+            <span class="info-value">Annotated Snapshot Frame + 5-Second Video Clip</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Notification Channels</span>
+            <span class="info-value">In-App Live Badge, Dropdown Center & Desktop Alerts</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Detection Media Inspector Modal -->
+  <div id="detectionModal" class="det-modal-overlay" style="display:none;" onclick="handleModalBackdropClick(event)">
+    <div class="det-modal-container">
+      <div class="det-modal-header">
+        <div class="det-modal-title-group">
+          <span class="det-modal-badge" id="modalSourceBadge">LIVE CAMERA</span>
+          <h3 class="det-modal-title" id="modalTitle">Match Detection Details</h3>
+          <span class="det-modal-score" id="modalScore">95.4%</span>
+        </div>
+        <div class="det-modal-nav-group">
+          <button class="det-modal-nav-btn" id="modalPrevBtn" onclick="navigateModalMatch(-1)" title="Previous Evidence (Left Arrow)">&laquo; Prev</button>
+          <span class="det-modal-counter" id="modalCounter">Evidence 1 of 1</span>
+          <button class="det-modal-nav-btn" id="modalNextBtn" onclick="navigateModalMatch(1)" title="Next Evidence (Right Arrow)">Next &raquo;</button>
+        </div>
+        <button class="det-modal-close" onclick="closeDetectionModal()" title="Close (Esc)">&times;</button>
+      </div>
+      <div class="det-modal-body">
+        <div class="det-modal-media-col">
+          <div class="det-modal-media-tabs">
+            <button class="det-tab-btn active" id="modalTabFrameBtn" onclick="switchModalMediaTab('frame')">🖼 Snapshot Frame</button>
+            <button class="det-tab-btn" id="modalTabClipBtn" onclick="switchModalMediaTab('clip')">🎬 Video Clip</button>
+          </div>
+          <div class="det-modal-media-view">
+            <div id="modalFrameView" class="modal-media-pane active">
+              <img id="modalFrameImg" src="" alt="Detection Snapshot" class="modal-full-img">
+            </div>
+            <div id="modalClipView" class="modal-media-pane" style="display:none;">
+              <video id="modalClipPlayer" controls preload="metadata" class="modal-full-video"></video>
+              <iframe id="modalClipIframe" class="modal-full-iframe" style="display:none;" allow="autoplay"></iframe>
+            </div>
+          </div>
+        </div>
+        <div class="det-modal-meta-col">
+          <h4 class="det-meta-heading">Evidence Metadata</h4>
+          <div class="det-meta-grid">
+            <div class="det-meta-item">
+              <span class="det-meta-label">Query ID / Target</span>
+              <span class="det-meta-val" id="modalQueryVal">-</span>
+            </div>
+            <div class="det-meta-item">
+              <span class="det-meta-label">Target Type</span>
+              <span class="det-meta-val" id="modalTypeVal">-</span>
+            </div>
+            <div class="det-meta-item">
+              <span class="det-meta-label">Event Timestamp</span>
+              <span class="det-meta-val font-mono" id="modalTimeVal">-</span>
+            </div>
+            <div class="det-meta-item">
+              <span class="det-meta-label">Video Source</span>
+              <span class="det-meta-val font-mono" id="modalVideoVal">-</span>
+            </div>
+            <div class="det-meta-item">
+              <span class="det-meta-label">Video Offset</span>
+              <span class="det-meta-val font-mono" id="modalOffsetVal">+0.00s</span>
+            </div>
+            <div class="det-meta-item" id="modalPlateRow" style="display:none;">
+              <span class="det-meta-label">License Plate</span>
+              <span class="det-meta-val" id="modalPlateVal">-</span>
+            </div>
+          </div>
+          <div class="det-modal-actions">
+            <a id="modalDownloadFrameBtn" href="#" target="_blank" download class="btn btn-primary btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Download Frame
+            </a>
+            <a id="modalDriveLinkBtn" href="#" target="_blank" class="btn btn-outline btn-sm" style="display:none;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="14" y1="14" y2="10"/></svg>
+              Open in Drive
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Target Vehicle Selection Modal (Multi-Vehicle Disambiguation) -->
+  <div id="targetSelectionModal" class="det-modal-overlay" style="display:none;" onclick="handleSelectionModalBackdropClick(event)">
+    <div class="det-modal-container" style="max-width: 620px;">
+      <div class="det-modal-header">
+        <div class="det-modal-title-group">
+          <span class="det-modal-badge" style="background:#f59e0b; color:#000;">TARGET SELECTION</span>
+          <h3 class="det-modal-title">Select Target Vehicle</h3>
+        </div>
+        <button class="det-modal-close" onclick="closeTargetSelectionModal()">&times;</button>
+      </div>
+      <div class="det-modal-body" style="flex-direction: column; padding: 20px; gap: 16px;">
+        <p style="color: #94a3b8; font-size: 0.88rem; margin: 0;">
+          Multiple vehicles were detected in your query image. Please click the exact vehicle you want to search for:
+        </p>
+        <div id="targetSelectionCards" style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto;">
+          <!-- Dynamically populated candidate vehicles -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/app.js?v={{ range(1000, 99999) | random }}"></script>
+  <script src="/static/js/my_videos.js?v={{ range(1000, 99999) | random }}"></script>
+</body>
+</html>

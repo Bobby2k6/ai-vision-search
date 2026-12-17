@@ -1,0 +1,48 @@
+# --- Never publish: sign-in data -------------------------------------------
+.env
+.env.*
+!.env.example
+token.json
+credentials.json
+service_account*.json
+gdrive_credentials.json
+client_secret*.json
+
+# --- Never publish: footage, faces, number plates, search history ----------
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+/index_store/
+/cache/
+/video_buffer/
+/manual_uploads/
+/cloud_storage/
+/queries/
+/dataset/
+/temp_downloads/
+/plate_debug/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.faiss
+*.index
+*.pkl
+
+# --- Downloaded automatically on the first start ----------------------------
+/models/
+
+# --- Python, editors, system -------------------------------------------------
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+*.log
+*.bak*
+*.zip
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
