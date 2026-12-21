@@ -49,6 +49,28 @@ The program goes to `%LOCALAPPDATA%\Programs\AI Vision Search`. Indexes, databas
 its `app` folder (Start menu: **Data folder**); uninstalling removes the libraries and models but keeps
 that data. **Repair AI Vision Search** in the Start menu installs the libraries again.
 
+If the installation fails:
+
+- **"Error reading source file" or missing files such as `camera.py`:** the download is damaged, or an antivirus
+  removed files while they were unpacked. Compare `Get-FileHash .\AIVisionSearch-Setup.exe` with the SHA256 on the
+  release page, download again if it differs, and add `%LOCALAPPDATA%\Programs\AI Vision Search` to the
+  antivirus exclusions.
+- **`SETUP FAILED: The libraries were installed but do not load`:** the reason is printed in `setup.log` in the
+  program folder. Version 1.0.1 with the graphics card option broke `onnxruntime` when the setup ran a second time
+  (for example through **Repair**); 1.0.2 fixes this. To repair a 1.0.1 installation without reinstalling, run in
+  the program folder:
+
+  ```powershell
+  .\python\python.exe -m pip uninstall -y onnxruntime onnxruntime-gpu
+  .\python\python.exe -m pip install --force-reinstall --no-deps onnxruntime-gpu==1.23.2
+  .\python\python.exe -c "import torch, onnxruntime, requests; print('OK', onnxruntime.get_available_providers())"
+  winget install --id Gyan.FFmpeg -e
+  Set-Content .\setup.done (Get-Date -Format s)
+  ```
+
+  The third line must print `OK`. The last line marks the setup as finished, so that the next start does not run
+  the old setup again. Then start **AI Vision Search**; do not use **Repair** on 1.0.1 with the graphics card option.
+
 To build the installer yourself: install Inno Setup 6 (`winget install JRSoftware.InnoSetup`), then run
 `installer\build.ps1`. The result is in `installer\Output`. To publish a new version, raise `AppVersion` in
 `installer\AIVisionSearch.iss`, build, copy the result to `AIVisionSearch-Setup.exe`, and attach both files

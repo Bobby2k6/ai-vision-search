@@ -1,6 +1,6 @@
 # AI Vision Search Platform: Project Report
 
-Dec 17, 2026 (revised the same day: Windows installer, GitHub repository, security fix, several cameras)
+Dec 17, 2026 (revised the same day: Windows installer, GitHub repository, security fix, several cameras; revised 21 Dec 2026: installer 1.0.2)
 
 The AI Vision Search Platform finds a person or a vehicle in CCTV footage from a face photo, a vehicle photo or a number plate, and shows each sighting with a snapshot, a 5-second clip and the time. Searching takes seconds; preparing the footage is the slow part, about 100 seconds per 5-minute camera recording on the test laptop.
 
@@ -598,7 +598,8 @@ The program is in the **private** GitHub repository [Bobby2k6/ai-vision-search](
 | Release | Contents |
 | --- | --- |
 | 1.0.0 | First installer. **Do not use:** contains the file leak |
-| 1.0.1 | File leak fixed; current version |
+| 1.0.1 | File leak fixed |
+| 1.0.2 | Setup fix: with the graphics card option, running the setup a second time (for example **Repair**) no longer breaks `onnxruntime`. The final check also covers `requests`, `psutil`, Pillow, SciPy and scikit-image, and writes its error to `setup.log`. Current version |
 
 To give an officer or a developer access, add their GitHub account under **Settings → Collaborators**. To make the repository public, change its visibility under **Settings**; settle the face model licence first.
 
@@ -606,7 +607,7 @@ To give an officer or a developer access, add their GitHub account under **Setti
 
 1. Change and test the program in the local copy of the repository.
 2. Commit and upload it: `git add -A`, `git commit -m "What changed"`, `git push`.
-3. For a new installer, raise `AppVersion` in `installer\AIVisionSearch.iss`, run `installer\build.ps1`, and attach both files from `installer\Output` to a new release: `gh release create v1.0.2 installer\Output\AIVisionSearch-Setup-1.0.2.exe installer\Output\AIVisionSearch-Setup.exe`.
+3. For a new installer, raise `AppVersion` in `installer\AIVisionSearch.iss`, run `installer\build.ps1`, and attach both files from `installer\Output` to a new release: `gh release create v1.0.3 installer\Output\AIVisionSearch-Setup-1.0.3.exe installer\Output\AIVisionSearch-Setup.exe`. Put the installer's SHA256 in the release notes, so that a download can be checked with `Get-FileHash`.
 
 Before each commit, read the list that `git status` prints. It must not contain `.env`, `token.json`, `credentials.json`, `.db` files or videos. If a sign-in file is ever uploaded by mistake, deleting it is not enough, because it stays in the history. Remove the access in the Google account and create new credentials.
 
@@ -630,6 +631,8 @@ Most problems show up as a line in the server window; the table names the line a
 | “Windows protected your PC” when installing | The installer is not code-signed | Choose **More info**, then **Run anyway** |
 | `SETUP FAILED` in the installer window | The network dropped while downloading libraries | Start **Repair AI Vision Search** from the Start menu; details are in `setup.log` |
 | Snapshot or clip shows “not found” on an old link | Version 1.0.1 serves results only by plain file name | Open the result again from the history page |
+| “Error reading source file”, or files such as `camera.py` missing after installing | Damaged download, or an antivirus removed files while they were unpacked | Compare `Get-FileHash` with the SHA256 on the release page, download again, and add `%LOCALAPPDATA%\Programs\AI Vision Search` to the antivirus exclusions |
+| `SETUP FAILED: The libraries were installed but do not load` | In 1.0.1 with the graphics card option, a second setup run (**Repair**) removed files of `onnxruntime-gpu` | Install 1.0.2, or repair by hand as the README describes |
 
 ### Settings in .env
 

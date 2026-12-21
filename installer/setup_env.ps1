@@ -42,14 +42,19 @@ try {
     if ($useGpu) {
         Invoke-Pip @("--force-reinstall", "--no-deps", "torch==2.14.1+cu126", "torchvision==0.29.1+cu126",
                      "--index-url", "https://download.pytorch.org/whl/cu126") "GPU build of torch (about 2.6 GB)"
-        & $py -m pip uninstall -y onnxruntime | Out-Null
-        Invoke-Pip @("onnxruntime-gpu==1.23.2") "GPU build of onnxruntime"
+        # onnxruntime and onnxruntime-gpu share one folder: removing either deletes files of the other,
+        # and a plain install then reports "already satisfied". Remove both, then force a clean copy.
+        & $py -m pip uninstall -y onnxruntime onnxruntime-gpu | Out-Null
+        Invoke-Pip @("--force-reinstall", "--no-deps", "onnxruntime-gpu==1.23.2") "GPU build of onnxruntime"
     }
 
     Write-Host ""
     Write-Host "== Checking the libraries ==" -ForegroundColor Cyan
-    & $py -c "import torch, cv2, faiss, insightface, ultralytics, flask, onnxruntime; print('torch', torch.__version__, '| GPU available:', torch.cuda.is_available())"
-    if ($LASTEXITCODE -ne 0) { throw "The libraries were installed but do not load. See setup.log." }
+    # Through Out-String so the error text also lands in setup.log.
+    $check = & $py -c "import torch, cv2, faiss, insightface, ultralytics, flask, onnxruntime, requests, psutil, PIL, scipy, skimage; print('torch', torch.__version__, '| GPU available:', torch.cuda.is_available())" 2>&1 | Out-String
+    $checkFailed = $LASTEXITCODE -ne 0
+    Write-Host $check
+    if ($checkFailed) { throw "The libraries were installed but do not load. See setup.log." }
 
     # ffmpeg cuts video clips; install it once for the whole computer if it is missing.
     $haveFfmpeg = (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or
