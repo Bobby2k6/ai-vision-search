@@ -3,6 +3,7 @@ Stored video FAISS vector search with real-world historical event timestamp matc
 """
 import os
 import re
+import socket
 import json
 import time
 import uuid
@@ -659,12 +660,28 @@ def _cleanup_cache(cache):
                 pass
 
 
+def _is_offline_error(err):
+    """True when err comes from a failed DNS lookup, which means this computer has no internet connection."""
+    seen = set()
+    while err is not None and id(err) not in seen:
+        seen.add(id(err))
+        if isinstance(err, socket.gaierror):
+            return True
+        text = str(err)
+        if "NameResolutionError" in text or "getaddrinfo failed" in text or "Failed to resolve" in text:
+            return True
+        err = err.__cause__ or err.__context__
+    return False
+
+
 def _downloaded_video(name, drive_file_id, cache):
     """Path of a temporary local copy of a Drive video, downloaded once per search; None if that failed."""
     path = cache.get(name)
     if not path or not os.path.exists(path):
         if cache.get(f"failed::{name}") is not None:
             return None   # this video could not be downloaded before
+        if cache.get("offline::") is not None:
+            return None   # Google Drive could not be reached earlier in this search
         path = os.path.join(TEMP_DOWNLOADS_DIR, f"cloud_dl_{name}")
         print(f"[plate-search] downloading {name} once to read its plates...")
         last_err = None
@@ -678,6 +695,12 @@ def _downloaded_video(name, drive_file_id, cache):
                 break
             except Exception as err:   # e.g. a short network or DNS failure: wait and try again
                 last_err = err
+                if _is_offline_error(err):
+                    # the computer cannot resolve Google's address: every other video would fail the same way
+                    print(f"[plate-search] Google Drive cannot be reached (no internet); "
+                          f"skipping the videos that are only on Drive")
+                    cache["offline::"] = ""
+                    break
                 if attempt < _DOWNLOAD_ATTEMPTS:
                     wait = _DOWNLOAD_RETRY_WAIT_SEC * attempt
                     print(f"[plate-search] download of {name} failed (attempt {attempt}/{_DOWNLOAD_ATTEMPTS}); "
@@ -966,7 +989,8 @@ def search_stored_by_plate(engine, conn, query_id, plate_text, index_manager,
     def canceled():
         with _db_lock:
             q_row = conn.execute("SELECT stored_status FROM queries WHERE query_id=?", (query_id,)).fetchone()
-        return bool(q_row and q_row["stored_status"] == "disabled")
+        # a deleted query has no row any more: that stops the search as well
+        return q_row is None or q_row["stored_status"] == "disabled"
 
     # 1. videos whose plates were not read while indexing
     problem = plate_reader_problem() if unread else None
@@ -1169,7 +1193,7 @@ def search_stored_videos(engine, conn, query_id, query_targets, index_manager, d
             for score, m, qt in sorted_candidates:
                 with _db_lock:
                     q_row = conn.execute("SELECT stored_status FROM queries WHERE query_id=?", (query_id,)).fetchone()
-                    if q_row and q_row["stored_status"] == "disabled":
+                    if q_row is None or q_row["stored_status"] == "disabled":   # deleted, or stopped
                         print(f"[stored-search] Query {query_id} stored search was disabled/canceled. Stopping.")
                         return match_count
 

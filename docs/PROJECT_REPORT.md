@@ -1,6 +1,6 @@
 # AI Vision Search Platform: Project Report
 
-Dec 17, 2026 (revised the same day: Windows installer, GitHub repository, security fix, several cameras; revised 21 Dec 2026: installer 1.0.2)
+Dec 17, 2026 (revised the same day: Windows installer, GitHub repository, security fix, several cameras; revised 21 Dec 2026: installer 1.0.2; revised 22 Dec 2026: installer 1.0.3)
 
 The AI Vision Search Platform finds a person or a vehicle in CCTV footage from a face photo, a vehicle photo or a number plate, and shows each sighting with a snapshot, a 5-second clip and the time. Searching takes seconds; preparing the footage is the slow part, about 100 seconds per 5-minute camera recording on the test laptop.
 
@@ -599,7 +599,8 @@ The program is in the **private** GitHub repository [Bobby2k6/ai-vision-search](
 | --- | --- |
 | 1.0.0 | First installer. **Do not use:** contains the file leak |
 | 1.0.1 | File leak fixed |
-| 1.0.2 | Setup fix: with the graphics card option, running the setup a second time (for example **Repair**) no longer breaks `onnxruntime`. The final check also covers `requests`, `psutil`, Pillow, SciPy and scikit-image, and writes its error to `setup.log`. Current version |
+| 1.0.2 | Setup fix: with the graphics card option, running the setup a second time (for example **Repair**) no longer breaks `onnxruntime`. The final check also covers `requests`, `psutil`, Pillow, SciPy and scikit-image, and writes its error to `setup.log` |
+| 1.0.3 | Plate search fixes: deleting a search now stops it, and without internet the search skips the videos that are only on Google Drive at once instead of retrying each one for about a minute. Current version |
 
 To give an officer or a developer access, add their GitHub account under **Settings → Collaborators**. To make the repository public, change its visibility under **Settings**; settle the face model licence first.
 
