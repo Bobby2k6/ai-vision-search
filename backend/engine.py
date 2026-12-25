@@ -29,7 +29,7 @@ from .config import (
 )
 from .core.constants import GENERIC_VEHICLE_TYPE
 from .license_plate import LicensePlateVerifier
-from .plate_reader import read_photo_plate
+from .plate_reader import onnx_providers, read_photo_plate
 
 
 class Engine:
@@ -54,14 +54,12 @@ class Engine:
         self.device = "cuda" if (use_gpu and torch.cuda.is_available()) else "cpu"
         print(f"[Engine] device={self.device}")
 
-        providers = (
-            ["CUDAExecutionProvider", "CPUExecutionProvider"]
-            if self.device == "cuda"
-            else ["CPUExecutionProvider"]
-        )
+        # onnxruntime (faces) uses the graphics card only when torch does and onnxruntime-gpu is installed
+        providers = onnx_providers() if self.device == "cuda" else ["CPUExecutionProvider"]
+        print(f"[Engine] faces run on: {providers[0]}")
         print("[Engine] loading InsightFace (person identity)...")
         self.face_app = FaceAnalysis(name="buffalo_l", root=INSIGHTFACE_ROOT, providers=providers)
-        self.face_app.prepare(ctx_id=0 if self.device == "cuda" else -1, det_size=(640, 640))
+        self.face_app.prepare(ctx_id=0 if providers[0] == "CUDAExecutionProvider" else -1, det_size=(640, 640))
 
         print(f"[Engine] loading YOLOv8n detector from {YOLO_MODEL_PATH}...")
         self.yolo = YOLO(YOLO_MODEL_PATH)

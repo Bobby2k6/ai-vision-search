@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 
 from .config import TEMP_DOWNLOADS_DIR
+from .video_frames import sampled_frames
 from .license_plate import canonicalize_for_comparison, four_point_transform, is_full_plate, normalize_ocr_text
 
 # Increase this number after changing how plates are found or read: every video is then read again when needed.
@@ -50,6 +51,21 @@ def plate_workers():
 
 
 # --- models --------------------------------------------------------------------
+def onnx_providers():
+    """Where onnxruntime runs the models: the NVIDIA graphics card if onnxruntime-gpu is installed and torch can
+    use the card, else the processor. onnxruntime-gpu lists CUDA even on a computer without a working card, so
+    torch is asked; importing torch also loads the CUDA libraries that onnxruntime-gpu needs."""
+    import onnxruntime
+    if "CUDAExecutionProvider" in onnxruntime.get_available_providers():
+        try:
+            import torch
+            if torch.cuda.is_available():
+                return ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        except Exception:
+            pass
+    return ["CPUExecutionProvider"]
+
+
 _models = None
 _models_lock = threading.Lock()
 
@@ -64,7 +80,7 @@ def _load_models():
             from open_image_models import create_detector
             options = onnxruntime.SessionOptions()
             options.intra_op_num_threads = 1   # the frames are already spread over several threads
-            settings = {"providers": ["CPUExecutionProvider"], "sess_options": options}
+            settings = {"providers": onnx_providers(), "sess_options": options}
             detector = create_detector(DETECTOR_MODEL, conf_thresh=DETECTOR_MIN_CONFIDENCE, **settings)
             _models = detector, [LicensePlateRecognizer(name, **settings) for name in READER_MODELS]
     return _models
@@ -244,13 +260,7 @@ def scan_video(video_path, workers=None, canceled=None, progress=None):
 
     pool = ThreadPoolExecutor(max_workers=workers)
     try:
-        while cap.grab():
-            n += 1
-            if n % step:
-                continue
-            ok, frame = cap.retrieve()
-            if not ok or frame is None:
-                continue
+        for n, frame in sampled_frames(cap, step, label=os.path.basename(video_path)):
             if tiles is None:
                 tiles = _tiles(frame.shape[1], frame.shape[0])
             small = cv2.resize(frame, (frame.shape[1] // 4, frame.shape[0] // 4), interpolation=cv2.INTER_AREA)

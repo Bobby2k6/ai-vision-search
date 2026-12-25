@@ -3,7 +3,7 @@
 ; Output: installer\Output\AIVisionSearch-Setup-<version>.exe
 
 #define AppName "AI Vision Search"
-#define AppVersion "1.0.3"
+#define AppVersion "1.0.4"
 #define AppExe "start.ps1"
 
 [Setup]

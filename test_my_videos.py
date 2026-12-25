@@ -264,7 +264,7 @@ class SearchTest(MyVideosCase):
         self.assertEqual(self.saved, [])
 
     def test_without_a_match_the_most_similar_vehicles_are_shown(self):
-        note = self.photo_search([(0.0, [0, 0, 60, 60], emb_like(0.6, 0.0)),
+        note = self.photo_search([(0.0, [0, 0, 60, 60], emb_like(0.62, 0.0)),   # not exactly on the 0.30 limit: the index stores float16
                                   (9.0, [300, 0, 360, 60], emb_like(0.55, 0.4))], emb_like(1, 1))
         self.assertEqual(self.saved, [])
         self.assertEqual([e["timestamp_sec"] for e in ss._near_misses["q"]], [9.0, 0.0])

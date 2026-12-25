@@ -14,6 +14,7 @@ import cv2
 
 from .config import INDEX_SAMPLES_PER_SEC, MANUAL_UPLOADS_DIR
 from .database import _db_lock, _safe_commit
+from .video_frames import sampled_frames
 from .plate_reader import (
     delete_sightings,
     load_sightings,
@@ -316,14 +317,8 @@ class ManualUploads:
                 fps = 25.0
             total = cap.get(cv2.CAP_PROP_FRAME_COUNT)
             step = max(1, int(round(fps / max(1, INDEX_SAMPLES_PER_SEC))))
-            embeddings, metadatas, n, seen = [], [], -1, 0
-            while cap.grab():
-                n += 1
-                if n % step:
-                    continue
-                ok, frame = cap.retrieve()
-                if not ok or frame is None:
-                    continue
+            embeddings, metadatas, seen = [], [], 0
+            for n, frame in sampled_frames(cap, step, label=name):
                 if self._canceled(name):
                     return None
                 seen += 1

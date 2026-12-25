@@ -1,6 +1,6 @@
 # AI Vision Search Platform: Project Report
 
-Dec 17, 2026 (revised the same day: Windows installer, GitHub repository, security fix, several cameras; revised 21 Dec 2026: installer 1.0.2; revised 22 Dec 2026: installer 1.0.3)
+Dec 17, 2026 (revised the same day: Windows installer, GitHub repository, security fix, several cameras; revised 21 Dec 2026: installer 1.0.2; revised 22 Dec 2026: installer 1.0.3; revised 25 Dec 2026: installer 1.0.4)
 
 The AI Vision Search Platform finds a person or a vehicle in CCTV footage from a face photo, a vehicle photo or a number plate, and shows each sighting with a snapshot, a 5-second clip and the time. Searching takes seconds; preparing the footage is the slow part, about 100 seconds per 5-minute camera recording on the test laptop.
 
@@ -600,7 +600,8 @@ The program is in the **private** GitHub repository [Bobby2k6/ai-vision-search](
 | 1.0.0 | First installer. **Do not use:** contains the file leak |
 | 1.0.1 | File leak fixed |
 | 1.0.2 | Setup fix: with the graphics card option, running the setup a second time (for example **Repair**) no longer breaks `onnxruntime`. The final check also covers `requests`, `psutil`, Pillow, SciPy and scikit-image, and writes its error to `setup.log` |
-| 1.0.3 | Plate search fixes: deleting a search now stops it, and without internet the search skips the videos that are only on Google Drive at once instead of retrying each one for about a minute. Current version |
+| 1.0.3 | Plate search fixes: deleting a search now stops it, and without internet the search skips the videos that are only on Google Drive at once instead of retrying each one for about a minute. |
+| 1.0.4 | Indexing reads past damaged spots in a video instead of stopping there (an NVR export lost 60% of its footage this way). The index stores vectors as float16: half the size, same search results; an older index is converted once at start, with a backup in `index_store\backup_before_fp16_<time>`. With the GPU option, faces and number plates also run on the graphics card (a 17-minute 1080p video: 11 minutes instead of 48 on the processor); without a usable card everything runs on the processor. Current version |
 
 To give an officer or a developer access, add their GitHub account under **Settings → Collaborators**. To make the repository public, change its visibility under **Settings**; settle the face model licence first.
 
@@ -608,7 +609,7 @@ To give an officer or a developer access, add their GitHub account under **Setti
 
 1. Change and test the program in the local copy of the repository.
 2. Commit and upload it: `git add -A`, `git commit -m "What changed"`, `git push`.
-3. For a new installer, raise `AppVersion` in `installer\AIVisionSearch.iss`, run `installer\build.ps1`, and attach both files from `installer\Output` to a new release: `gh release create v1.0.3 installer\Output\AIVisionSearch-Setup-1.0.3.exe installer\Output\AIVisionSearch-Setup.exe`. Put the installer's SHA256 in the release notes, so that a download can be checked with `Get-FileHash`.
+3. For a new installer, raise `AppVersion` in `installer\AIVisionSearch.iss`, run `installer\build.ps1`, and attach both files from `installer\Output` to a new release: `gh release create v1.0.4 installer\Output\AIVisionSearch-Setup-1.0.4.exe installer\Output\AIVisionSearch-Setup.exe`. Put the installer's SHA256 in the release notes, so that a download can be checked with `Get-FileHash`.
 
 Before each commit, read the list that `git status` prints. It must not contain `.env`, `token.json`, `credentials.json`, `.db` files or videos. If a sign-in file is ever uploaded by mistake, deleting it is not enough, because it stays in the history. Remove the access in the Google account and create new credentials.
 

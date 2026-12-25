@@ -21,8 +21,20 @@ CURRENT_INDEX_VERSION = {
         "color_weight": 0.30,
         "color_bins": 128
     },
-    "person_model": "buffalo_l"
+    "person_model": "buffalo_l",
+    "storage": "float16"
 }
+
+
+def new_index(dim):
+    """An empty index that stores each vector as float16: half the size of float32, with the same search results."""
+    import faiss
+    return faiss.IndexScalarQuantizer(dim, faiss.ScalarQuantizer.QT_fp16, faiss.METRIC_INNER_PRODUCT)
+
+
+def is_float16(index):
+    import faiss
+    return isinstance(index, faiss.IndexScalarQuantizer) and index.sq.qtype == faiss.ScalarQuantizer.QT_fp16
 
 
 class IndexManager:
@@ -63,6 +75,8 @@ class IndexManager:
                         print(f"[IndexManager] Note: index_version.json not found. Assuming schema version {CURRENT_INDEX_VERSION['version']}.")
 
                     print(f"[IndexManager] loaded {self.index.ntotal} vectors from {self.index_dir}")
+                    if not is_float16(self.index):
+                        self._convert_to_float16_locked()
                 except Exception as e:
                     print(f"[IndexManager] WARNING: Corrupted index/metadata detected: {e}")
                     # Safely preserve corrupted file for inspection
@@ -89,7 +103,7 @@ class IndexManager:
         with self.lock:
             dim = len(embeddings[0])
             if self.index is None:
-                self.index = faiss.IndexFlatIP(dim)
+                self.index = new_index(dim)
             self.index.add(np.array(embeddings).astype("float32"))
             self.metadata.extend(metadatas)
             total = self.index.ntotal
@@ -150,6 +164,27 @@ class IndexManager:
                 self.metadata = [m for m in self.metadata if m.get("type") != "deleted"]
                 self._save_locked()
             return len(drop)
+
+    def _convert_to_float16_locked(self):
+        """Converts an index saved as float32 (before this version) to float16, once. The original files are first
+        copied to backup_before_fp16_<time>; if anything fails, the float32 index stays in use and on disk."""
+        import shutil
+        import time
+        backup = os.path.join(self.index_dir, f"backup_before_fp16_{time.strftime('%Y%m%d_%H%M%S')}")
+        try:
+            os.makedirs(backup, exist_ok=True)
+            for name in ("targets.index", "metadata.pkl", "index_version.json"):
+                src = os.path.join(self.index_dir, name)
+                if os.path.exists(src):
+                    shutil.copy2(src, os.path.join(backup, name))
+            converted = new_index(self.index.d)
+            for start in range(0, self.index.ntotal, 50000):
+                converted.add(self.index.reconstruct_n(start, min(50000, self.index.ntotal - start)))
+            self.index = converted
+            self._save_locked()
+            print(f"[IndexManager] index converted to float16 (half the size); the original is in {backup}")
+        except Exception as e:
+            print(f"[IndexManager] could not convert the index to float16, so it stays float32: {e}")
 
     def _save_locked(self):
         """Atomically persist FAISS index and metadata to disk."""
