@@ -27,9 +27,27 @@ CURRENT_INDEX_VERSION = {
 
 
 def new_index(dim):
-    """An empty index that stores each vector as float16: half the size of float32, with the same search results."""
+    """An empty index that stores each vector as float16: half the size of float32, with the same search results.
+    Used only for the file on disk; searches run on a float32 copy, because this faiss build searches float16 slowly."""
     import faiss
     return faiss.IndexScalarQuantizer(dim, faiss.ScalarQuantizer.QT_fp16, faiss.METRIC_INNER_PRODUCT)
+
+
+def _copy_vectors(source, target):
+    for start in range(0, source.ntotal, 50000):
+        target.add(source.reconstruct_n(start, min(50000, source.ntotal - start)))
+    return target
+
+
+def to_float16(index):
+    """The float16 copy of an index, as it is saved to disk."""
+    return _copy_vectors(index, new_index(index.d))
+
+
+def to_float32(index):
+    """The float32 copy of an index, for fast searches in memory."""
+    import faiss
+    return _copy_vectors(index, faiss.IndexFlatIP(index.d))
 
 
 def is_float16(index):
@@ -59,7 +77,7 @@ class IndexManager:
             import faiss
             with self.lock:
                 try:
-                    self.index = faiss.read_index(idx_path)
+                    on_disk = faiss.read_index(idx_path)
                     with open(meta_path, "rb") as f:
                         self.metadata = pickle.load(f)
                     
@@ -74,8 +92,11 @@ class IndexManager:
                     else:
                         print(f"[IndexManager] Note: index_version.json not found. Assuming schema version {CURRENT_INDEX_VERSION['version']}.")
 
-                    print(f"[IndexManager] loaded {self.index.ntotal} vectors from {self.index_dir}")
-                    if not is_float16(self.index):
+                    print(f"[IndexManager] loaded {on_disk.ntotal} vectors from {self.index_dir}")
+                    if is_float16(on_disk):
+                        self.index = to_float32(on_disk)
+                    else:
+                        self.index = on_disk
                         self._convert_to_float16_locked()
                 except Exception as e:
                     print(f"[IndexManager] WARNING: Corrupted index/metadata detected: {e}")
@@ -103,7 +124,7 @@ class IndexManager:
         with self.lock:
             dim = len(embeddings[0])
             if self.index is None:
-                self.index = new_index(dim)
+                self.index = faiss.IndexFlatIP(dim)
             self.index.add(np.array(embeddings).astype("float32"))
             self.metadata.extend(metadatas)
             total = self.index.ntotal
@@ -166,8 +187,8 @@ class IndexManager:
             return len(drop)
 
     def _convert_to_float16_locked(self):
-        """Converts an index saved as float32 (before this version) to float16, once. The original files are first
-        copied to backup_before_fp16_<time>; if anything fails, the float32 index stays in use and on disk."""
+        """Saves an index file written as float32 (before version 1.0.4) as float16, once. The original files are
+        first copied to backup_before_fp16_<time>; if the copy fails, the float32 file stays on disk."""
         import shutil
         import time
         backup = os.path.join(self.index_dir, f"backup_before_fp16_{time.strftime('%Y%m%d_%H%M%S')}")
@@ -177,14 +198,10 @@ class IndexManager:
                 src = os.path.join(self.index_dir, name)
                 if os.path.exists(src):
                     shutil.copy2(src, os.path.join(backup, name))
-            converted = new_index(self.index.d)
-            for start in range(0, self.index.ntotal, 50000):
-                converted.add(self.index.reconstruct_n(start, min(50000, self.index.ntotal - start)))
-            self.index = converted
             self._save_locked()
-            print(f"[IndexManager] index converted to float16 (half the size); the original is in {backup}")
+            print(f"[IndexManager] index file saved as float16 (half the size); the original is in {backup}")
         except Exception as e:
-            print(f"[IndexManager] could not convert the index to float16, so it stays float32: {e}")
+            print(f"[IndexManager] could not save the index file as float16, so it stays float32: {e}")
 
     def _save_locked(self):
         """Atomically persist FAISS index and metadata to disk."""
@@ -201,7 +218,7 @@ class IndexManager:
         ver_tmp = os.path.join(self.index_dir, f"index_version.json.tmp.{os.getpid()}")
         
         try:
-            faiss.write_index(self.index, idx_tmp)
+            faiss.write_index(to_float16(self.index), idx_tmp)
             with open(meta_tmp, "wb") as f:
                 pickle.dump(self.metadata, f)
             with open(ver_tmp, "w") as vf:
@@ -268,6 +285,8 @@ def load_index():
         return None, None
     import faiss
     index = faiss.read_index(idx_path)
+    if is_float16(index):
+        index = to_float32(index)
     with open(meta_path, "rb") as f:
         metadata = pickle.load(f)
     return index, metadata
